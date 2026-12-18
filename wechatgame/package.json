@@ -1,0 +1,14 @@
+{
+    "name": "wechatgame",
+    "version": "1.0.0",
+    "description": "WeChat mini game platform plugin for cocos-cli",
+    "type": "commonjs",
+    "contributes": {
+        "builder": {
+            "register": true,
+            "platform": "wechatgame",
+            "config": "./dist/config",
+            "hooks": "./dist/hooks"
+        }
+    }
+}
