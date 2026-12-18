@@ -1,0 +1,14 @@
+{
+    "name": "bytedance-mini-game",
+    "version": "1.0.0",
+    "description": "Douyin (ByteDance) mini game platform plugin for cocos-cli",
+    "type": "commonjs",
+    "contributes": {
+        "builder": {
+            "register": true,
+            "platform": "bytedance-mini-game",
+            "config": "./dist/config",
+            "hooks": "./dist/hooks"
+        }
+    }
+}
