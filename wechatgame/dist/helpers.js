@@ -1,19 +1,15 @@
 'use strict';
 
-function adapterSourceName(baseName, debug) {
-    return debug ? `${baseName}.js` : `${baseName}.min.js`;
-}
+const common = require('../../minigame-common');
 
-function rewriteSubpackageScriptDest(scriptDest) {
-    return String(scriptDest).replace(/index\.js$/i, 'game.js');
-}
-
-function ensureTrailingSlash(server) {
-    if (!server) {
-        return '';
-    }
-    return server.endsWith('/') ? server : `${server}/`;
-}
+const {
+    adapterSourceName,
+    rewriteSubpackageScriptDest,
+    ensureTrailingSlash,
+    collectSubpackages,
+    relativeUrl,
+    copyAdapters,
+} = common;
 
 function buildGameJson(template, options) {
     const gameJson = Object.assign({}, template);
@@ -42,20 +38,13 @@ function buildProjectConfig(template, options) {
     return projectConfig;
 }
 
-function collectSubpackages(bundles) {
-    return (bundles || [])
-        .filter((bundle) => bundle.output && bundle.compressionType === 'subpackage')
-        .map((bundle) => ({
-            name: bundle.name,
-            root: `subpackages/${bundle.name}/`,
-        }));
-}
-
 module.exports = {
     adapterSourceName,
     rewriteSubpackageScriptDest,
     ensureTrailingSlash,
+    collectSubpackages,
+    relativeUrl,
+    copyAdapters,
     buildGameJson,
     buildProjectConfig,
-    collectSubpackages,
 };

@@ -1,22 +1,19 @@
 'use strict';
 
 const { copyFileSync, existsSync, outputFileSync, readJSONSync } = require('fs-extra');
-const { basename, join, relative } = require('path');
+const { basename, join } = require('path');
 const ejs = require('ejs');
 const {
-    adapterSourceName,
     rewriteSubpackageScriptDest,
     ensureTrailingSlash,
     buildGameJson,
     buildProjectConfig,
     collectSubpackages,
+    copyAdapters,
+    relativeUrl,
 } = require('./helpers');
 
 exports.throwError = true;
-
-function relativeUrl(from, to) {
-    return relative(from, to).replace(/\\/g, '/');
-}
 
 function engineRoot(options) {
     return options.engineInfo.typescript.path;
@@ -63,17 +60,14 @@ exports.onBeforeCompressSettings = async function onBeforeCompressSettings(optio
 exports.onBeforeCopyBuildTemplate = async function onBeforeCopyBuildTemplate(options, result) {
     const dest = result.paths.dir;
     const enginePath = engineRoot(options);
-    const adapterDir = join(enginePath, 'bin/adapter/minigame/wechat');
-    const debug = !!options.debug;
 
-    for (const baseName of ['web-adapter', 'engine-adapter']) {
-        const source = join(adapterDir, adapterSourceName(baseName, debug));
-        if (!existsSync(source)) {
-            throw new Error(`缺少微信适配文件: ${source}`);
-        }
-        copyFileSync(source, join(dest, `${baseName}.js`));
-        options.md5CacheOptions.excludes.push(`${baseName}.js`);
-    }
+    copyAdapters({
+        adapterDir: join(enginePath, 'bin/adapter/minigame/wechat'),
+        dest,
+        debug: !!options.debug,
+        excludes: options.md5CacheOptions.excludes,
+        label: '微信',
+    });
 
     const firstScreenTemplate = templatePath(this, enginePath, 'first-screen.ejs');
     const firstScreen = await ejs.renderFile(firstScreenTemplate, {
